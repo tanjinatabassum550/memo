@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Medical Reports</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="certi-page">
+
+<div class="dashboard-container">
+  <h2>Medical Reports</h2>
+
+  <div class="form-box">
+    <h3>Upload New Report</h3>
+
+    <input type="file" id="reportFile" required>
+    <button onclick="saveReport()">Upload Report</button>
+  </div>
+
+  <div class="table-box">
+    <h3>Uploaded Reports</h3>
+
+    <table>
+      <tr>
+        <th>File Name</th>
+        <th>View</th>
+        <th>Delete</th>
+      </tr>
+      <tbody id="reportTable"></tbody>
+    </table>
+  </div>
+
+  <br>
+  <a href="dash.html">⬅ Back to Dashboard</a>
+</div>
+
+<script>
+let db;
+
+//OPEN DATABASE
+let request = indexedDB.open("MyProjectDB", 1);
+
+request.onupgradeneeded = function (e) {
+  db = e.target.result;
+  db.createObjectStore("reports", { keyPath: "id", autoIncrement: true });
+};
+
+request.onsuccess = function (e) {
+  db = e.target.result;
+  loadReports();
+};
+
+request.onerror = function () {
+  alert("Database failed to open!");
+};
+
+//FILE VALIDATION + SAVE
+function saveReport() {
+  let fileInput = document.getElementById("reportFile");
+  let file = fileInput.files[0];
+
+  if (!file) {
+    alert("Please select a file!");
+    return;
+  }
+
+  let allowed = /\.(pdf|jpg|jpeg|png)$/i;
+  if (!allowed.exec(file.name)) {
+    alert("Only PDF and image files are allowed");
+    return;
+  }
+
+  let transaction = db.transaction("reports", "readwrite");
+  let store = transaction.objectStore("reports");
+
+  store.add({
+    filename: file.name,
+    file: file
+  });
+
+  transaction.oncomplete = function () {
+    alert("Report saved successfully ✅");
+    fileInput.value = "";
+    loadReports();
+  };
+}
+
+//LOAD REPORTS
+function loadReports() {
+  let table = document.getElementById("reportTable");
+  table.innerHTML = "";
+
+  let transaction = db.transaction("reports", "readonly");
+  let store = transaction.objectStore("reports");
+
+  store.openCursor().onsuccess = function (e) {
+    let cursor = e.target.result;
+
+    if (cursor) {
+      let row = `
+        <tr>
+          <td>${cursor.value.filename}</td>
+          <td><button onclick="viewReport(${cursor.key})">Open</button></td>
+          <td><button onclick="deleteReport(${cursor.key})">Delete</button></td>
+        </tr>
+      `;
+      table.innerHTML += row;
+      cursor.continue();
+    }
+  };
+}
+
+//VIEW REPORT
+function viewReport(id) {
+  let transaction = db.transaction("reports", "readonly");
+  let store = transaction.objectStore("reports");
+
+  let request = store.get(id);
+
+  request.onsuccess = function () {
+    let fileURL = URL.createObjectURL(request.result.file);
+    window.open(fileURL);
+  };
+}
+
+//DELETE REPORT
+function deleteReport(id) {
+  let transaction = db.transaction("reports", "readwrite");
+  let store = transaction.objectStore("reports");
+
+  store.delete(id);
+
+  transaction.oncomplete = function () {
+    alert("Report deleted ❌");
+    loadReports();
+  };
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Certificates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="certi-page">
+
+<div class="dashboard-container">
+  <h2>My Certificates</h2>
+
+  <div class="form-box">
+    <h3>Upload New Certificate</h3>
+
+    <form onsubmit="return validateCertificate()">
+      <input type="text" name="title" placeholder="Certificate Title (e.g. 10th Marksheet)" required>
+
+      <select name="type" required>
+        <option value="">Select Type</option>
+        <option value="Academic">Academic</option>
+        <option value="Extra Curricular">Extra Curricular</option>
+      </select>
+
+      <input type="file" name="file" id="certFile" required>
+
+      <button type="submit" name="upload">Upload Certificate</button>
+    </form>
+  </div>
+
+
+  <div class="table-box">
+    <h3>Saved Certificates</h3>
+
+    <table>
+      <tr>
+        <th>Title</th>
+        <th>Type</th>
+        <th>View</th>
+        <th>Delete</th>
+      </tr>
+      <tr>
+        <td>10th Marksheet</td>
+        <td>Academic</td>
+        <td><a href="#">Open</a></td>
+        <td><a href="#">Delete</a></td>
+      </tr>
+
+      <tr>
+        <td>State Cricket Certificate</td>
+        <td>Extra Curricular</td>
+        <td><a href="#">Open</a></td>
+        <td><a href="#">Delete</a></td>
+      </tr>
+    </table>
+  </div>
+
+  <br>
+  <a href="dash.html">⬅ Back to Dashboard</a>
+</div>
+
+<script>
+function validateCertificate(){
+  let file = document.getElementById("certFile").value;
+  let allowed = /\.(pdf|jpg|jpeg|png)$/i;
+
+  if(!allowed.exec(file)){
+    alert("Only PDF and image files are allowed");
+    return false;
+  }
+  return true;
+}
+</script>
+
+</body>
+</html>

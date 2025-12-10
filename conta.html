@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Contacts</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="certi-page">
+
+<div class="dashboard-container">
+  <h2>My Contacts</h2>
+
+ 
+  <div class="form-box">
+    <h3>Add New Contact</h3>
+
+    <input type="text" id="cname" placeholder="Full Name" required>
+    <input type="text" id="cphone" placeholder="Phone Number" required>
+    <button onclick="saveContact()">Save Contact</button>
+  </div>
+
+
+  <div class="table-box">
+    <h3>Saved Contacts</h3>
+
+    <table>
+      <tr>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Action</th>
+      </tr>
+      <tbody id="contactTable"></tbody>
+    </table>
+  </div>
+
+  <br>
+  <a href="dash.html">⬅ Back to Dashboard</a>
+</div>
+
+<script>
+//LOAD CONTACTS ON PAGE 
+loadContacts();
+
+//SAVE CONTACT 
+function saveContact() {
+  let name = document.getElementById("cname").value;
+  let phone = document.getElementById("cphone").value;
+
+  if (phone.length < 10) {
+    alert("Enter a valid phone number");
+    return;
+  }
+
+  let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+
+  contacts.push({
+    name: name,
+    phone: phone
+  });
+
+  localStorage.setItem("contacts", JSON.stringify(contacts));
+
+  alert("Contact Saved ✅");
+
+  document.getElementById("cname").value = "";
+  document.getElementById("cphone").value = "";
+
+  loadContacts();
+}
+
+//LOAD CONTACT LIST 
+function loadContacts() {
+  let table = document.getElementById("contactTable");
+  table.innerHTML = "";
+
+  let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+
+  contacts.forEach((contact, index) => {
+    let row = `
+      <tr>
+        <td>${contact.name}</td>
+        <td>${contact.phone}</td>
+        <td>
+          <button onclick="deleteContact(${index})">Delete</button>
+        </td>
+      </tr>
+    `;
+    table.innerHTML += row;
+  });
+}
+
+// DELETE CONTACT 
+function deleteContact(index) {
+  let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+
+  contacts.splice(index, 1);
+  localStorage.setItem("contacts", JSON.stringify(contacts));
+
+  alert("Contact Deleted ❌");
+  loadContacts();
+}
+</script>
+
+</body>
+</html>

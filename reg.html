@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h1>Register</h1>
+
+  <form onsubmit="return validateRegister()">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <button type="submit">Create Account</button>
+  </form>
+
+  <p>Already have an account? <a href="user.html">Login</a></p>
+</div>
+
+<script>
+function validateRegister() {
+  let name = document.getElementById("name").value;
+  let email = document.getElementById("email").value;
+  let pass = document.getElementById("password").value;
+
+  if (pass.length < 4) {
+    alert("Password must be at least 4 characters");
+    return false;
+  }
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+//JSON = javaScript object notation 
+//JSON.parse()built in function for converting JSON strings into JavaScript objects.
+
+  let existingUser = users.find(user => user.email === email);
+  if (existingUser) {
+    alert("This email is already registered!");
+    return false;
+  }
+
+  let newUser = {
+    name: name,
+    email: email,
+    password: pass
+  };
+
+  users.push(newUser);
+  localStorage.setItem("users", JSON.stringify(users));
+
+ //JSON.stringify a built in function for converting an object into a JSON string.
+
+  alert("Registration successful!");
+  window.location.href = "user.html"; //Send user to login page
+  return false;
+}
+</script>
+
+</body>
+</html>

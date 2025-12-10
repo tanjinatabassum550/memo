@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-container">
+  <h2 id="welcomeText">Welcome to Your Dashboard</h2>
+
+  <div class="cards">
+    <a href="conta.html" class="card">
+      <h3>📱 Contacts</h3>
+      <p>Save and manage mobile contacts</p>
+    </a>
+
+    <a href="repor.html" class="card">
+      <h3>📄 Medical Reports</h3>
+      <p>Upload and manage medical files</p>
+    </a>
+   
+    <a href="certif.html" class="card">
+      <h3>🎓 Certificates</h3>
+      <p>Store academic & extra-curricular certificates</p>
+    </a>
+  </div>
+</div>
+
+
+<script>
+
+  if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "user.html";
+  }
+
+let userEmail = localStorage.getItem("loggedUser");
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+  
+  let currentUser = users.find(user => user.email === userEmail);
+  if (currentUser) {
+    document.getElementById("welcomeText").innerText =
+      "Welcome, " + currentUser.name + "!🐧";
+  }
+</script>
+
+</body>
+</html>
